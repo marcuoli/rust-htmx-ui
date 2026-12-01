@@ -7,6 +7,31 @@ HTMX, Alpine CSP, optional ECharts, exact npm pins/lockfile, audits, reproducibl
 builds, embedded assets, licenses and framework initialization. Consumers need
 Cargo only; no Node/npm, frontend dependency manifest or frontend build step.
 
+## Release and Cargo source access
+
+The 0.5.0 release adds compiled-only browser assets and optional WebSocket
+resources while retaining existing defaults and entry points. Use the immutable
+Git source coordinate:
+
+~~~toml
+rust-htmx-ui = { git = "https://github.com/marcuoli/rust-htmx-ui", tag = "v0.5.0" }
+~~~
+
+The configured Gitea Git mirror carries the same tag. crates.io publication is
+not configured for this project; the Git dependency is the supported Cargo
+coordinate. Cargo source access and forge-generated source links are separate
+from release distribution assets.
+
+GitHub/Gitea release assets are rust-htmx-ui-assets.zip plus SHA256SUMS. The ZIP
+contains only the 21 approved compiled browser assets, licenses/notices and
+metadata. Source .crate archives, originals, templates, source maps, tool caches
+and repository trees are excluded. Older immutable releases remain unchanged.
+See issue #22 for final tag/commit, download hashes and qualification receipts.
+
+Library identity follows Cargo.toml semantic versions and matching immutable
+v<version> tags. This library has no application VERSION/build-counter
+authority; release work must not initialize or alter a consumer's counter.
+
 ## Consumer integration
 
 Use page/head once per document and serve asset(filename) at the matching

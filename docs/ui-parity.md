@@ -194,9 +194,12 @@ reports IIFE/lexical isolation, 135 Node tests, native Edge HTMX2/4, and actual
 offline/send/reconnect/OOB/chart lifecycle checks. Those are attributable Go
 results, not a new Go test run by the Rust owner.
 
-This Rust port is implemented and locally qualified. It is unreleased: Rust v0.4.0 retains the earlier
-runtime. #22 records the final tested source checkpoint. The Go coordination
-request does not authorize a new Rust tag/publication.
+Rust 0.5.0 is the release for this port, using immutable Git tag v0.5.0 as its
+Cargo source coordinate. The separately approved publication workflow is
+recorded in #22, including the final release commit, artifact download hashes,
+review and cleanup proof. GitHub/Gitea distribution assets are compiled-only;
+no source .crate is uploaded. crates.io is not configured for this project.
+The earlier v0.4.0 release and its historical qualification remain unchanged.
 
 | Concern | Rust port | Go contract |
 | --- | --- | --- |
@@ -227,7 +230,7 @@ theme/navigation startup and lexical coexistence. The chart variant proves
 native ECharts values and disposal with targets outside the socket root.
 Cleanup runs through the Rust navigation facade's actual HTMX swap. Other
 browser engines, screen readers and production socket/auth policies were not
-qualified. This evidence does not establish released cross-library parity.
+qualified. Released parity is bounded by the exact versions and qualification receipts recorded above and in #22.
 
 ## Required change and release record
 
