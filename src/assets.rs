@@ -18,6 +18,14 @@ pub fn asset(name: &str) -> Option<Asset> {
             "text/css; charset=utf-8",
             include_bytes!("../assets/frontend.css"),
         ),
+        "ui-core-ws.js" => (
+            "text/javascript; charset=utf-8",
+            include_bytes!("../assets/ui-core-ws.js"),
+        ),
+        "echarts.provenance.json" => (
+            "application/json",
+            include_bytes!("../assets/echarts.provenance.json"),
+        ),
         "ui-core.js" => (
             "text/javascript; charset=utf-8",
             include_bytes!("../assets/ui-core.js"),
@@ -58,7 +66,10 @@ pub fn asset(name: &str) -> Option<Asset> {
             "text/javascript; charset=utf-8",
             include_bytes!("../assets/ui-htmx-charts.js"),
         ),
-        "LICENSE.txt" => ("text/plain; charset=utf-8", include_bytes!("../LICENSE")),
+        "LICENSE.txt" => (
+            "text/plain; charset=utf-8",
+            include_bytes!("../assets/LICENSE.txt"),
+        ),
         "echarts.LICENSE.txt" => (
             "text/plain; charset=utf-8",
             include_bytes!("../assets/echarts.LICENSE.txt"),
@@ -124,19 +135,50 @@ impl AssetPrefix {
         &self.0
     }
 }
+/// Optional shared resources. The default loads neither WebSocket support nor charts.
+#[derive(Default, Clone, Copy)]
+pub struct HeadOptions<'a> {
+    /// Enable the official HTMX 2 WebSocket extension against the private runtime.
+    pub websocket: bool,
+    /// Load the chart engine and controller independently of WebSocket support.
+    pub charts: bool,
+    /// Apply an application-provided CSP nonce to every shared script.
+    pub nonce: Option<&'a str>,
+}
+
 /// Render shared CSS and deferred runtimes once per full document.
 /// Charts are opt-in. Applications supply their own CSP and optional nonce.
+/// This existing entry point leaves WebSocket support disabled.
 pub fn head(prefix: &AssetPrefix, charts: bool, nonce: Option<&str>) -> Markup {
+    head_with_options(
+        prefix,
+        HeadOptions {
+            charts,
+            nonce,
+            ..Default::default()
+        },
+    )
+}
+
+/// Render shared assets with explicit optional capabilities.
+/// WebSocket endpoints, authentication, origin policy and domain fragments belong
+/// to the application. Enabling the extension does not enable charts.
+pub fn head_with_options(prefix: &AssetPrefix, options: HeadOptions<'_>) -> Markup {
+    let core = if options.websocket {
+        "ui-core-ws.js"
+    } else {
+        "ui-core.js"
+    };
     html! {
         link rel="stylesheet" href=(format!("{}frontend.css",prefix.0));
         link rel="stylesheet" href=(format!("{}ui.css",prefix.0));
         link rel="stylesheet" href=(format!("{}rust-ui.css",prefix.0));
-        script defer src=(format!("{}ui-core.js",prefix.0)) nonce=[nonce] {}
-        script defer src=(format!("{}ui-runtime.js",prefix.0)) nonce=[nonce] {}
-        script defer src=(format!("{}ui-feedback.js",prefix.0)) nonce=[nonce] {}
-        @if charts {
+        script defer src=(format!("{}{core}",prefix.0)) nonce=[options.nonce] {}
+        script defer src=(format!("{}ui-runtime.js",prefix.0)) nonce=[options.nonce] {}
+        script defer src=(format!("{}ui-feedback.js",prefix.0)) nonce=[options.nonce] {}
+        @if options.charts {
             @for name in ["echarts.min.js","echarts-format.js","ui-htmx-charts.js"] {
-                script defer src=(format!("{}{name}",prefix.0)) nonce=[nonce] {}
+                script defer src=(format!("{}{name}",prefix.0)) nonce=[options.nonce] {}
             }
         }
     }

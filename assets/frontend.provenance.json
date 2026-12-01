@@ -1,9 +1,9 @@
 {
   "dependencies": {
     "@alpinejs/csp": {
-      "version": "3.17.5",
-      "source": "https://registry.npmjs.org/@alpinejs/csp/-/csp-3.17.5.tgz",
-      "integrity": "sha512-7e5lYgzJJL2eZ7esnx+E7wtxws+VDs9em9ztttZ+AQAYEng2bABHFp2SUga0wt84RyfL7hc6B+S/RGglXsPf6w=="
+      "version": "3.17.6",
+      "source": "https://registry.npmjs.org/@alpinejs/csp/-/csp-3.17.6.tgz",
+      "integrity": "sha512-QK16UCE0RKyjeq2adGJkXsnDJ86hMensjw93+BybnEgcUz4dMy+e0lhucWjCZpNoKqfiyUBqYHckwVMOCanNuQ=="
     },
     "htmx.org": {
       "version": "2.0.11",
@@ -14,6 +14,11 @@
       "version": "6.1.0",
       "source": "https://registry.npmjs.org/echarts/-/echarts-6.1.0.tgz",
       "integrity": "sha512-q0yaFPggC9FUdsWH4blavRWFmxdrIodbkoKNAjJudAI6CA9gNPxHtV2RcZNEepZVlk4yvBYkOkbk6HIVpIyHZA=="
+    },
+    "htmx-ext-ws": {
+      "version": "2.0.4",
+      "source": "https://registry.npmjs.org/htmx-ext-ws/-/htmx-ext-ws-2.0.4.tgz",
+      "integrity": "sha512-LnOpFRL/2hInhdKl/9N0OJsb4GYQ5/teUdTHNZYY9ytYdxYEqjfLEe0MWgF3ODjfwGJRb4E95igAbU66te48ZA=="
     },
     "@tailwindcss/cli": {
       "version": "4.3.5",
@@ -29,20 +34,48 @@
       "version": "0.28.2",
       "source": "https://registry.npmjs.org/esbuild/-/esbuild-0.28.2.tgz",
       "integrity": "sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA=="
+    },
+    "ws": {
+      "version": "8.23.1",
+      "source": "https://registry.npmjs.org/ws/-/ws-8.23.1.tgz",
+      "integrity": "sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA=="
     }
+  },
+  "compilation": {
+    "esbuild": "0.28.2",
+    "sourcemap": false
+  },
+  "inputEncoding": "First-party UTF-8/LF; upstream inputs hashed verbatim",
+  "inputs": {
+    "runtime/frameworks.js": "20fb48a728ddd6b20b06c254483a7b5a49940f484233f59c0192f0fa2f83e91f",
+    "runtime/frameworks-ws.js": "6cc68b5145ab5a399af6513b63bdef4f7b53cebc31481f09cf85131a6db0ac1e",
+    "runtime/ui-runtime.js": "67b66b6a6249d5a230855e2cb45894476b67359797e78b82e4295e43276b7416",
+    "runtime/ui-feedback.js": "0126fc501eb19a01e98f5a8bfe4d269c76c74de9ea5be37233074723928045db",
+    "runtime/echarts-format.js": "6a4f462c756794218d675a154fee1cca1b8c8ec6345c37e1811dc12a819a3430",
+    "runtime/ui-htmx-charts.js": "ee8e2fd3ecb76d6ffd1329b69acf91d2d66d80efd5f152ba78b079f286426b92",
+    "styles/rust-ui.css": "559eb6f2df3560419f02203c26dd1ac7bfb21c55d94d0c075849c9b504247f5f",
+    "node_modules/htmx-ext-ws/dist/ws.esm.js": "615744fef02997d19d0fe216cd2a3a436e3532633e8f4d1a051c2a60848341b3"
   },
   "assets": {
     "ui.css": "7d7a201d6bf0799ade7a971ce7107eb4e0d589a4ebb1e5f513b6c65b2d534ecb",
-    "frontend.css": "656a28eaa426f4de9ca7b2cd9d0c39ac75854b4a865d67b79f0bad1279904dd4",
-    "ui-core.js": "a077cbfe3b5de78e228ca0317308a6bf00aa78faee325edf2d607cf5fcad7bc0",
-    "frontend-versions.json": "3d3c9182a6182d495cc91e0bfa5c8993d4f7fba6f2f5035abc4b3ef740c3e489",
-    "frontend-LICENSES.txt": "124e288ab02943c877623d75fbb2dfb5f60046c8d98fbff36d5571c8530bd511",
+    "frontend.css": "00fbbf6f017575a7066df3aed215eac6c03aa9cb1c14f5fdb14e7d9d7791f148",
+    "ui-core.js": "c1eae6b9f094166f6321fd87e3924de94a6079986f75dc73b1bbcd792caa2cfb",
+    "ui-core-ws.js": "abad6a32e4226f1c2eea160b19a9c2c000e282555acf767612c91913f3198700",
+    "ui-runtime.js": "7595dfbab46b625205d02984742dbb970f9d2346e4b35c777c67f7bb9a68de84",
+    "ui-feedback.js": "a2daedb95a83e45b4fa3b5cde205dd0d2e6887263752b8fa8a431e0085b5de2a",
+    "echarts-format.js": "00acb734cb49374f5e3bd6dfe3546d083d8c456accbd6b4fde4b3be332b8c7eb",
+    "ui-htmx-charts.js": "316a4ff7eda498507760b1a29f66d605d52f95bdbb327ea25ae3e76502891ba9",
+    "rust-ui.css": "49d616a26f8e223a6c23c6509745da938acb1193df463d8bcf5b4fd3ef7ed70a",
+    "frontend-versions.json": "76c1d82030d016b6b50e0fb8d8916c8eb4ced2b3ba60b9e2b0c6a6189a029541",
+    "frontend-LICENSES.txt": "b7655d2afd6e702c64466b6057e8ffba83419ee3631085fd3be5276a9f474eef",
+    "LICENSE.txt": "88a9cdd3c0b8f70cd6d86b6ac21357c8a9820f4ada5f48c8a4c3a4afd2f9cb65",
     "echarts.min.js": "b66b25aeb4df84e33199dc21694014d336d222cbd9deb0e5a7c14bd6aa0d0fd0",
     "echarts.LICENSE.txt": "634293835b43a6dd2094fa39182a3d9a6b9ca43b7fdb9ac354e8037af2a3093a",
     "echarts.NOTICE.txt": "d491d358344f842685c1b1585970999db65fe30ecf7ef3867af8814f4016c016",
     "echarts-d3.LICENSE.txt": "e1211892da0b0e0585b7aebe8f98c1274fba15bafe47fa1f4ee8a7a502c06304",
     "zrender.LICENSE.txt": "a681e9d183c72b4af4856935893805eb48c08f0f5a3f260203db7444c20fb98a",
     "tslib.LICENSE.txt": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751",
-    "tslib.CopyrightNotice.txt": "dd835e67a9a297da32f9467d7677a5d02c8e50e10f15da43b810147c79c04b9b"
+    "tslib.CopyrightNotice.txt": "dd835e67a9a297da32f9467d7677a5d02c8e50e10f15da43b810147c79c04b9b",
+    "echarts.provenance.json": "a8981a1625864aa18246b9fbf9062beeb81366afca1d6a44d36599b62a05728e"
   }
 }

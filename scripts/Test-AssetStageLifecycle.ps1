@@ -16,8 +16,9 @@ foreach($directory in @('scripts','styles','runtime','src','examples','licenses'
 foreach($file in @('Build-Assets.ps1','Check-FrontendDependencies.ps1')){
  Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination (Join-Path $fixture 'scripts')
 }
-'{"dependencies":{"htmx.org":"1.0.0","@alpinejs/csp":"1.0.0","echarts":"1.0.0"},"devDependencies":{"tailwindcss":"1.0.0","@tailwindcss/cli":"1.0.0","esbuild":"1.0.0"}}' | Set-Content -LiteralPath (Join-Path $fixture 'package.json')
+'{"dependencies":{"htmx.org":"1.0.0","htmx-ext-ws":"1.0.0","@alpinejs/csp":"1.0.0","echarts":"1.0.0"},"devDependencies":{"tailwindcss":"1.0.0","@tailwindcss/cli":"1.0.0","esbuild":"1.0.0"}}' | Set-Content -LiteralPath (Join-Path $fixture 'package.json')
 '{"lockfileVersion":3,"packages":{}}' | Set-Content -LiteralPath (Join-Path $fixture 'package-lock.json')
+'fixture license' | Set-Content -LiteralPath (Join-Path $fixture 'LICENSE')
 $runId=[Guid]::NewGuid().ToString('N').Substring(0,8)
 $mockState=@{Mode='';LockedFile=$null;Commands=@()}
 function Invoke-RestMethod {

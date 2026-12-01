@@ -132,3 +132,69 @@ fn appearance_style_defaults_to_plain_and_boxed_treatment_is_explicit() {
     .into_string();
     assert!(shell.contains("data-ui-appearance-style=\"button\""));
 }
+
+#[test]
+fn websocket_assets_are_opt_in_and_charts_remain_independent() {
+    let prefix = ui::AssetPrefix::new("/local/ui/").unwrap();
+    let defaults = ui::head(&prefix, false, None).into_string();
+    assert!(defaults.contains("/local/ui/ui-core.js"));
+    assert!(!defaults.contains("ui-core-ws.js"));
+    assert!(!defaults.contains("echarts"));
+    let socket = ui::head_with_options(
+        &prefix,
+        ui::HeadOptions {
+            websocket: true,
+            nonce: Some("a<&\""),
+            ..Default::default()
+        },
+    )
+    .into_string();
+    assert_eq!(socket.matches("ui-core-ws.js").count(), 1);
+    assert!(!socket.contains("ui-core.js"));
+    assert!(!socket.contains("echarts"));
+    assert_eq!(socket.matches("nonce=\"a&lt;&amp;&quot;\"").count(), 3);
+    let charts = ui::head_with_options(
+        &prefix,
+        ui::HeadOptions {
+            charts: true,
+            ..Default::default()
+        },
+    )
+    .into_string();
+    assert!(charts.contains("echarts.min.js"));
+    assert!(!charts.contains("ui-core-ws.js"));
+    let page = ui::page_with_options(
+        "Example",
+        html! {},
+        html! {},
+        ui::HeadOptions {
+            websocket: true,
+            ..Default::default()
+        },
+    )
+    .into_string();
+    assert!(page.contains("ui-core-ws.js"));
+    assert!(page.contains("data-ui-mode=\"system\""));
+    assert!(page.contains("data-ui-theme=\"standard\""));
+    assert!(!page.contains("echarts"));
+    assert!(!page.contains("https://"));
+}
+
+#[test]
+fn embedded_inventory_resolves_only_compiled_assets_and_required_metadata() {
+    let manifest = ui::asset("frontend.provenance.json").unwrap();
+    let provenance: serde_json::Value = serde_json::from_slice(manifest.bytes).unwrap();
+    for (name, hash) in provenance["assets"].as_object().unwrap() {
+        assert!(ui::asset(name).is_some(), "Unserved approved asset: {name}");
+        assert_eq!(hash.as_str().unwrap().len(), 64, "Invalid hash for {name}");
+    }
+    for name in [
+        "runtime/frameworks.js",
+        "ui-runtime.js.map",
+        "Cargo.toml",
+        "index.html",
+        "provenance.json",
+    ] {
+        assert!(ui::asset(name).is_none(), "Unexpected source asset: {name}");
+    }
+}

@@ -1,22 +1,30 @@
 # Notices and provenance
 
-Rust component implementation: copyright 2026 marcuoli, MIT; see LICENSE.
+Rust components and library-authored runtime changes: copyright 2026 marcuoli,
+MIT; see LICENSE.
 
-Shared first-party presentation sources and runtimes originate from
-go-htmx-ui v0.11.0+20261106.31, commit
-c60517495bac85c28d23e4ffb0b5276eeecf5cb5, MIT.
+Shared first-party presentation sources originate from go-htmx-ui
+v0.11.0+20261106.31, commit c60517495bac85c28d23e4ffb0b5276eeecf5cb5, MIT.
 Source: https://github.com/marcuoli/go-htmx-ui/tree/c60517495bac85c28d23e4ffb0b5276eeecf5cb5/web/assets
-Original SHA-256 hashes are retained in assets/provenance.json. ui.css is rebuilt
-from the original first-party styles/theme generator using pinned Tailwind4.3.5;
-its derived hash and build version are recorded in that manifest. The Rust presentation runtime derives ui-runtime.js to support shared sun/moon
-controls; derived hashes are recorded separately from the original source hashes.
-Other copied runtimes and official chart assets retain their original bytes.
-rust-ui.css contains the Rust adapter's small additional component rules.
+Original source hashes remain in runtime/provenance.json. Authored JavaScript
+and the Rust adapter stylesheet now live in runtime/ and styles/; esbuild
+compiles their browser outputs while preserving existing filenames. ui.css and
+frontend.css are built with pinned Tailwind. Current compiled hashes, exact
+packages, input provenance and build settings are in frontend.provenance.json.
 
-The official ECharts 6.1.0 engine remains unmodified. Its original provenance
-and all Apache/ECharts/zrender/d3/tslib licenses/notices are retained beside it.
-A consumer enabling charts must distribute those notices. Maud and serde_json
-are official released dependencies recorded in Cargo.lock and their upstream
-licenses apply separately.
+Official HTMX, htmx-ext-ws, Alpine CSP and their frontend dependencies are
+compiled from locked unmodified npm inputs. The default core excludes the WS
+extension; the optional core bundles its official ESM entry with the private
+HTMX singleton. frontend-LICENSES.txt retains their upstream license text.
+licenses/ retains the exact official Alpine release license omitted from its
+npm CSP package.
 
-Since0.2.0 the library also bundles official HTMX, Alpine CSP and their dependency notices, builds shared Tailwind frontend CSS and owns initialization. frontend-LICENSES.txt, frontend-versions.json and frontend.provenance.json record the exact distribution; licenses/ retains the official Alpine release license omitted from its npm CSP package.
+The official ECharts 6.1.0 minified engine remains byte-for-byte unmodified.
+Its package provenance and ECharts/zrender/d3/tslib licenses/notices remain
+beside it and are part of the compiled asset package. Chart opt-in does not
+remove those distribution obligations.
+
+Maud and serde_json are official released Cargo dependencies with their own
+licenses. esbuild/Tailwind and the Node ws development fixture are build/test
+tools, not separately embedded source. Repository/Cargo source access is
+distinct from the verified compiled-only browser asset ZIP.

@@ -2,7 +2,7 @@
 
 Composable Maud UI components and library-owned frontend resources for Rust apps.
 
-Version0.2.0 owns the complete frontend dependency boundary: official Tailwind,
+The library owns the complete frontend dependency boundary: official Tailwind,
 HTMX, Alpine CSP, optional ECharts, exact npm pins/lockfile, audits, reproducible
 builds, embedded assets, licenses and framework initialization. Consumers need
 Cargo only; no Node/npm, frontend dependency manifest or frontend build step.
@@ -91,6 +91,57 @@ Tables remain a separate concern. The reviewed
 first-party presentation runtime keeps its existing GoHTMXUI namespace/data-ui-*
 contract for themes, feedback and optional charts; consumers use RustHTMXUI for
 frontend dependency/runtime operations.
+
+## Optional WebSocket resources
+
+Existing page/head APIs leave WebSocket support disabled. Enable it through
+head_with_options or page_with_options:
+
+~~~rust
+let options = ui::HeadOptions { websocket: true, ..Default::default() };
+let document = ui::page_with_options("Updates", html! {}, html! {
+    div hx-ext="ws" ws-connect="/updates" { /* application-owned fragments */ }
+}, options);
+~~~
+
+Official htmx-ext-ws 2.0.4 ESM shares the private HTMX 2.0.11 singleton inside
+ui-core-ws.js. Only this opt-in selects the alternative core; existing URLs remain
+available. There are no raw HTMX/Alpine globals. Charts stay independently opt-in
+through charts: true. The chart controller reconciles OOB targets across the
+document after wsAfterMessage, including targets outside the socket root.
+
+Applications own the socket server, trusted endpoint, authentication, origin
+checks, TLS, limits and domain fragments. Official WS attributes and lifecycle
+events are available when enabled. Send native thead/tbody OOB fragments as
+top-level message siblings; the extension supplies their parsing context.
+Use actual HTMX navigation/swaps for subtree cleanup of sockets and charts.
+Raw DOM removal does not provide that lifecycle. Rust supports HTMX 2; Go's
+separate HTMX 4 selection is not a Rust API.
+
+## Compiled asset packages
+
+Authored JavaScript/CSS live in runtime/ and styles/. The builder minifies every
+authored browser output, uses JavaScript IIFEs, and emits no source maps.
+assets/ contains the explicit compiled payload, required licenses/notices and
+JSON provenance. Existing browser filenames remain stable. The complete served
+inventory, exact direct package pins and official input hashes are recorded in
+frontend.provenance.json. package-lock.json records the full transitive graph.
+
+Run scripts/Pack-Assets.ps1 with an OutputDirectory under the owning V:
+artifacts/build/<build-id> or artifacts/releases/<full-version>. It writes
+rust-htmx-ui-assets.zip and SHA256SUMS, refusing overwrites and unexpected,
+missing or changed inputs. ZIP order/time are fixed; every finished entry is
+read back and checked for name, size and SHA-256. -VerifyOnly inspects an existing
+ZIP against the same approved asset directory. Normal repository/Cargo source
+access is separate from this compiled-only distribution.
+
+Maintainers: run scripts/Test-AssetPackage.ps1 with a new scoped FixtureRoot.
+Export browser inputs with cargo run --locked --example websocket -- <V-tmp-path>,
+then start scripts/websocket-fixture.mjs with that path and scoped node_modules.
+Run scripts/check-websocket-browser.js through Playwright CLI in a fresh native
+Edge session for each minimal/chart page. Keep logs, profiles and fixtures on V:.
+The loopback-only development fixture begins offline and uses token-protected
+controls; it does not define application authentication or socket policy.
 
 ## Trust boundaries
 

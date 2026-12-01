@@ -1,6 +1,7 @@
 {
   "tailwind": "4.3.5",
   "htmx": "2.0.11",
-  "alpine": "3.17.5",
-  "echarts": "6.1.0"
+  "alpine": "3.17.6",
+  "echarts": "6.1.0",
+  "websocket": "2.0.4"
 }
