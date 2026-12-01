@@ -124,8 +124,8 @@ Authored JavaScript/CSS live in runtime/ and styles/. The builder minifies every
 authored browser output, uses JavaScript IIFEs, and emits no source maps.
 assets/ contains the explicit compiled payload, required licenses/notices and
 JSON provenance. Existing browser filenames remain stable. The complete served
-inventory, exact package graph and official input hashes are recorded in
-frontend.provenance.json.
+inventory, exact direct package pins and official input hashes are recorded in
+frontend.provenance.json. package-lock.json records the full transitive graph.
 
 Run scripts/Pack-Assets.ps1 with an OutputDirectory under the owning V:
 artifacts/build/<build-id> or artifacts/releases/<full-version>. It writes

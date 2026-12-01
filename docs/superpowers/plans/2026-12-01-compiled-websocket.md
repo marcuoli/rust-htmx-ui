@@ -44,5 +44,5 @@ Files: scripts/websocket-fixture.mjs, scripts/check-websocket-browser.js, README
 - [x] Generate browser documents/assets through the actual Rust public rendering/asset APIs; use a loopback-only server with authenticated fixture control.
 - [x] Run a native browser against minimal and chart-enabled pages: offline error, real open/send/reconnect, three seven-target OOB batches, native thead/tbody, event order, actual ECharts update/disposal and HTMX subtree cleanup through the Rust navigation facade.
 - [x] Run fmt, locked all-target Clippy -D warnings, locked Rust tests, frontend stable/advisory/build checks, package checks and relevant lifecycle regressions on the exact candidate.
-- [ ] Record exact compared Go commit when supplied, tested Rust commit/configuration, browser limits and unreleased status. Coordinate the Go record with its owner.
+- [x] Record exact compared Go commit when supplied, tested Rust commit/configuration, browser limits and unreleased status. Coordinate the Go record with its owner.
 - [ ] Obtain bounded independent review, follow normal PR integration gates within existing authority, synchronize canonical I: source and remove integrated temporary source/fixtures. Keep publication pending unless separately authorized.

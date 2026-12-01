@@ -47,7 +47,8 @@ const server = createServer(async (request, response) => {
       response.end((await readFile(join(root, name + '.html'), 'utf8')).replace('FIXTURE_CONTROL', token));
     } else if (url.pathname === '/lexical.js') {
       response.setHeader('Content-Type', 'text/javascript');
-      response.end('const __defProp = "domain", __name = "domain", __getOwnPropNames = "domain", __commonJS = "domain", __toESM = "domain", __copyProps = "domain"; window.__lexicalProof = [__defProp,__name,__getOwnPropNames,__commonJS,__toESM,__copyProps].every(value => value === "domain");');
+      const bindings = [...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', '__defProp', '__name', '__getOwnPropNames', '__commonJS', '__toESM', '__copyProps'];
+      response.end('const ' + bindings.map(name => name + ' = "domain"').join(',') + '; window.__lexicalProof = [' + bindings.join(',') + '].every(value => value === "domain"); window.__lexicalBindingCount = ' + bindings.length + ';');
     } else if (url.pathname === '/empty') {
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
       response.end('<p>Socket subtree removed</p>');

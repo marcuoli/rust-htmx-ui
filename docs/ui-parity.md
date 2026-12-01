@@ -183,15 +183,18 @@ frontend dependency pins and qualification remain unchanged.
 ## Compiled assets and opt-in WebSocket port
 
 [Rust #22](https://github.com/marcuoli/rust-htmx-ui/issues/22) ports
-[Go #41](https://github.com/marcuoli/go-htmx-ui/issues/41). The compared Go candidate
-was codex/compiled-websocket, based on
-60e86ac30357259ce426d03d8f9b2398484894a5, checked on 2026-12-01. The Go owner
-reported a compiler-isolation correction is required after v0.14.0+20261201.42;
-that release is not an adoption coordinate. Record the final corrected Go
-commit/release from #41 before claiming released parity.
+[Go #41](https://github.com/marcuoli/go-htmx-ui/issues/41). The corrected Go
+counterpart is [v0.14.1+20261201.43](https://github.com/marcuoli/go-htmx-ui/releases/tag/v0.14.1%2B20261201.43),
+commit c98f7b256ac4b37ed9a6d04a381590d95b72cd60. The public release and resolved
+tag commit were checked on 2026-12-01. Its module coordinate is
+v0.14.2-0.20261201194112-c98f7b256ac4. This supersedes the initial .42 release
+for adoption without rewriting its immutable assets. The Go owner's
+[qualification record](https://github.com/marcuoli/go-htmx-ui/pull/43#issuecomment-7323378288)
+reports IIFE/lexical isolation, 135 Node tests, native Edge HTMX2/4, and actual
+offline/send/reconnect/OOB/chart lifecycle checks. Those are attributable Go
+results, not a new Go test run by the Rust owner.
 
-This Rust port is implemented and locally qualified, pending independent review
-and normal source integration. It is unreleased: Rust v0.4.0 retains the earlier
+This Rust port is implemented and locally qualified. It is unreleased: Rust v0.4.0 retains the earlier
 runtime. #22 records the final tested source checkpoint. The Go coordination
 request does not authorize a new Rust tag/publication.
 
@@ -207,7 +210,7 @@ request does not authorize a new Rust tag/publication.
 The ESM bundle is an intentional implementation difference. The locked official
 upstream input is compiled without source changes. Authored JavaScript uses
 esbuild format:iife, minification and no maps. Native browser tests combine
-application lexical helper names with all scripts in each supported resource
+58 application lexical/helper names with all scripts in each supported resource
 selection, guarding the compiler-collision class reported by the Go owner.
 
 Qualification uses Rust/Clippy 1.99.1 Windows x86_64 MSVC default features,

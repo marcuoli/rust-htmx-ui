@@ -113,8 +113,8 @@ async (page) => {
     }
   }
   if (!trace.some(event => event.name === 'wsBeforeSend') || !trace.some(event => event.name === 'wsAfterSend') || trace.filter(event => event.name === 'wsOpen').length !== 2) throw new Error('Missing send/open events');
-  const globals = await page.evaluate(() => ({htmx: typeof window.htmx, alpine: typeof window.Alpine, facade: Object.isFrozen(window.RustHTMXUI), lexical: window.__lexicalProof}));
-  if (globals.htmx !== 'undefined' || globals.alpine !== 'undefined' || !globals.facade || !globals.lexical) throw new Error('Private framework boundary regressed');
+  const globals = await page.evaluate(() => ({htmx: typeof window.htmx, alpine: typeof window.Alpine, facade: Object.isFrozen(window.RustHTMXUI), lexical: window.__lexicalProof, lexicalBindings: window.__lexicalBindingCount}));
+  if (globals.htmx !== 'undefined' || globals.alpine !== 'undefined' || !globals.facade || !globals.lexical || globals.lexicalBindings !== 58) throw new Error('Private framework boundary regressed');
   await page.goto(new URL('/default', base).href, {waitUntil: 'networkidle'});
   const defaultAssets = await page.locator('head script[src]').evaluateAll(nodes => nodes.map(node => new URL(node.src).pathname));
   if (JSON.stringify(defaultAssets) !== JSON.stringify(['/assets/ui/ui-core.js','/assets/ui/ui-runtime.js','/assets/ui/ui-feedback.js','/lexical.js'])) throw new Error('Default asset loading regressed');
