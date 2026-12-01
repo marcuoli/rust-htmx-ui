@@ -180,6 +180,52 @@ maintenance release requests no new Rust feature/default port and does not
 implement the existing Rust issue #16 compact/exact metric gap. Rust runtime,
 frontend dependency pins and qualification remain unchanged.
 
+## Compiled assets and opt-in WebSocket port
+
+[Rust #22](https://github.com/marcuoli/rust-htmx-ui/issues/22) ports
+[Go #41](https://github.com/marcuoli/go-htmx-ui/issues/41). The compared Go candidate
+was codex/compiled-websocket, based on
+60e86ac30357259ce426d03d8f9b2398484894a5, checked on 2026-12-01. The Go owner
+reported a compiler-isolation correction is required after v0.14.0+20261201.42;
+that release is not an adoption coordinate. Record the final corrected Go
+commit/release from #41 before claiming released parity.
+
+This Rust port is implemented and locally qualified, pending independent review
+and normal source integration. It is unreleased: Rust v0.4.0 retains the earlier
+runtime. #22 records the final tested source checkpoint. The Go coordination
+request does not authorize a new Rust tag/publication.
+
+| Concern | Rust port | Go contract |
+| --- | --- | --- |
+| Compiled payload | Authored runtimes/styles outside assets; explicit hashed compiled inventory and deterministic verified ZIP | Same boundary; repository/module source access is separate |
+| WS default | HeadOptions.websocket false; existing page/head unchanged | False and requires frontend enabled |
+| WS integration | Official htmx-ext-ws 2.0.4 ESM bundled with private HTMX 2.0.11 in ui-core-ws.js | Official minified extension served separately |
+| Framework boundary | No raw HTMX/Alpine globals | Existing Go runtime model preserved |
+| Charts | Independent opt-in; document-wide wsAfterMessage reconciliation and cleanup | Independent opt-in and equivalent OOB lifecycle |
+| HTMX 4 | No Rust selection API | Existing Go option remains; WS combination rejected before output |
+
+The ESM bundle is an intentional implementation difference. The locked official
+upstream input is compiled without source changes. Authored JavaScript uses
+esbuild format:iife, minification and no maps. Native browser tests combine
+application lexical helper names with all scripts in each supported resource
+selection, guarding the compiler-collision class reported by the Go owner.
+
+Qualification uses Rust/Clippy 1.99.1 Windows x86_64 MSVC default features,
+locked component tests, frontend stable/advisory/regeneration checks, package
+tamper/rejection checks and native Edge 158.0.4370.33. The stable gate selected
+Alpine CSP 3.17.6 with its exact official release license (same recorded hash).
+Current pins also include HTMX 2.0.11, WS 2.0.4, Tailwind 4.3.5, ECharts 6.1.0
+and esbuild 0.28.2.
+
+Rust-rendered documents and actual embedded bytes demonstrate offline startup,
+native connect/send/reconnect, three seven-target OOB batches with native
+thead/tbody, event order, zero remote resources, private globals, default
+theme/navigation startup and lexical coexistence. The chart variant proves
+native ECharts values and disposal with targets outside the socket root.
+Cleanup runs through the Rust navigation facade's actual HTMX swap. Other
+browser engines, screen readers and production socket/auth policies were not
+qualified. This evidence does not establish released cross-library parity.
+
 ## Required change and release record
 
 For every shared feature, pattern or default change:

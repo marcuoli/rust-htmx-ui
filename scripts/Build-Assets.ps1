@@ -15,7 +15,7 @@ New-Item -ItemType Directory -Path $stage|Out-Null
 try{
  foreach($key in $changes.Keys){$saved[$key]=[Environment]::GetEnvironmentVariable($key,'Process');[Environment]::SetEnvironmentVariable($key,$changes[$key],'Process')}
  & (Join-Path $PSScriptRoot 'Check-FrontendDependencies.ps1') -Manifest (Join-Path $root 'package.json') -Output (Join-Path $logs 'versions.json')
- foreach($file in @('package.json','package-lock.json')){Copy-Item -LiteralPath (Join-Path $root $file) -Destination $stage}
+ foreach($file in @('package.json','package-lock.json','LICENSE')){Copy-Item -LiteralPath (Join-Path $root $file) -Destination $stage}
  foreach($dir in @('styles','scripts','runtime','src','examples','licenses')){Copy-Item -LiteralPath (Join-Path $root $dir) -Destination (Join-Path $stage $dir) -Recurse}
  Push-Location $stage
  try{

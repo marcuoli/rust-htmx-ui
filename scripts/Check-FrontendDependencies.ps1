@@ -13,7 +13,7 @@ foreach($group in @($packageManifest.dependencies,$packageManifest.devDependenci
   $declared[$property.Name]=$property.Value
  }
 }
-foreach($required in @('tailwindcss','@tailwindcss/cli','htmx.org','@alpinejs/csp','echarts','esbuild')){
+foreach($required in @('tailwindcss','@tailwindcss/cli','htmx.org','htmx-ext-ws','@alpinejs/csp','echarts','esbuild')){
  if(-not $declared.ContainsKey($required)){throw 'Required shared frontend dependency is missing'}
 }
 $checks=@()

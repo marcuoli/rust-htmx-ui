@@ -1,12 +1,22 @@
-use crate::{AssetPrefix, head};
+use crate::{AssetPrefix, HeadOptions, head_with_options};
 use maud::{DOCTYPE, Markup, html};
 /// Render a complete document with shared defaults and caller-owned extra head content.
 /// The scoped root uses Standard/System appearance; the runtime persists user choices.
 pub fn page(title: &str, extra_head: Markup, body: Markup) -> Markup {
+    page_with_options(title, extra_head, body, HeadOptions::default())
+}
+/// Render the standard full document with explicit optional shared resources.
+/// Preference defaults and extra-head ordering are identical to [`page`].
+pub fn page_with_options(
+    title: &str,
+    extra_head: Markup,
+    body: Markup,
+    options: HeadOptions<'_>,
+) -> Markup {
     html! {
         (DOCTYPE) html lang="en" {
             head {meta charset="utf-8";meta name="viewport" content="width=device-width, initial-scale=1";
-                title {(title)} (head(&AssetPrefix::default(),false,None)) (extra_head)}
+                title {(title)} (head_with_options(&AssetPrefix::default(),options)) (extra_head)}
             body class="ghtui-document" {
                 div class="ghtui-app" data-ui-app data-ui-theme="standard" data-ui-mode="system"
                     data-ui-density="comfortable" data-ui-storage-key="rust-htmx-ui:appearance" {(body)}
