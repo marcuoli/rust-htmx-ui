@@ -232,6 +232,20 @@ Cleanup runs through the Rust navigation facade's actual HTMX swap. Other
 browser engines, screen readers and production socket/auth policies were not
 qualified. Released parity is bounded by the exact versions and qualification receipts recorded above and in #22.
 
+## Standalone browser JavaScript command
+
+The `js --input FILE --output FILE` command compiles one self-contained browser
+script with the toolkit's pinned esbuild. Both implementations use minified
+ES2020 IIFEs, keep function and class names, preserve inline license comments
+and omit source maps. Scripts expose page APIs explicitly through `window` or
+`globalThis`. Both reject imports that require module resolution and replace
+an existing output only after a successful compile.
+
+Rust exposes the command through its Node asset tooling. Go exposes it through
+the `go-htmx-ui` CLI. Source and release status are tracked independently in
+[Rust #25](https://github.com/marcuoli/rust-htmx-ui/issues/25) and
+[Go #49](https://github.com/marcuoli/go-htmx-ui/issues/49).
+
 ## Required change and release record
 
 For every shared feature, pattern or default change:
