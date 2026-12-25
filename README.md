@@ -168,6 +168,29 @@ Edge session for each minimal/chart page. Keep logs, profiles and fixtures on V:
 The loopback-only development fixture begins offline and uses token-protected
 controls; it does not define application authentication or socket policy.
 
+## Standalone browser JavaScript
+
+Use the toolkit's locked esbuild to compile a self-contained browser script.
+Run this command from a toolkit source checkout after running `npm ci`.
+
+```sh
+npm run js -- --input ./app.js --output ./build/app.js
+```
+
+The output is a minified ES2020 IIFE with inline license notices and no source
+map. Export values needed by the page explicitly through `window` or
+`globalThis`. Use self-contained scripts. The compiler rejects imports that
+require module resolution. It replaces the output file only after compilation
+succeeds and rejects an output that points to the input file.
+
+To compile from your application's working directory, run
+`node /path/to/rust-htmx-ui/scripts/compile-js.mjs --input ./app.js --output ./build/app.js`.
+The command is optional for Cargo consumers. The toolkit owns frontend
+framework builds and initialization.
+
+Run `node --test tests/compile-js.test.mjs` from the toolkit checkout to verify
+output isolation, deterministic line endings and safe output replacement.
+
 ## Trust boundaries
 
 Maud escapes text, values and chart JSON attributes. Markup, Alpine expressions,
