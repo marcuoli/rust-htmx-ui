@@ -8,30 +8,42 @@ $ProjectStorage=[IO.Path]::GetFullPath($ProjectStorage)
 $scratch=Join-Path $ProjectStorage ('tmp\'+$TaskName)
 $stage=Join-Path $scratch ('assets-'+[Guid]::NewGuid().ToString('N'))
 $logs=Join-Path $ProjectStorage ('artifacts\runs\'+$TaskName+'\frontend')
-$changes=@{TEMP=$scratch;TMP=$scratch;TMPDIR=$scratch;npm_config_cache=(Join-Path $ProjectStorage 'caches\npm');npm_config_update_notifier='false';PATH=('V:\Development\tools\node\24.22.1;'+$env:PATH)}
+$output=Join-Path $stage 'output'
+$upstream=Join-Path $stage 'upstream'
+$adapter=Join-Path $upstream 'adapter'
+$changes=@{TEMP=$scratch;TMP=$scratch;TMPDIR=$scratch;npm_config_cache=(Join-Path $ProjectStorage 'caches\npm');npm_config_update_notifier='false'}
 $saved=@{}
 New-Item -ItemType Directory -Force -Path $scratch,$logs,(Join-Path $logs 'assets')|Out-Null
 New-Item -ItemType Directory -Path $stage|Out-Null
 try{
  foreach($key in $changes.Keys){$saved[$key]=[Environment]::GetEnvironmentVariable($key,'Process');[Environment]::SetEnvironmentVariable($key,$changes[$key],'Process')}
- & (Join-Path $PSScriptRoot 'Check-FrontendDependencies.ps1') -Manifest (Join-Path $root 'package.json') -Output (Join-Path $logs 'versions.json')
- foreach($file in @('package.json','package-lock.json','LICENSE')){Copy-Item -LiteralPath (Join-Path $root $file) -Destination $stage}
- foreach($dir in @('styles','scripts','runtime','src','examples','licenses')){Copy-Item -LiteralPath (Join-Path $root $dir) -Destination (Join-Path $stage $dir) -Recurse}
- Push-Location $stage
+ & (Join-Path $PSScriptRoot 'Get-SharedToolchain.ps1') -DestinationDirectory $upstream -ProjectStorage $ProjectStorage *> (Join-Path $logs 'shared-checkout.log')
+ Push-Location $upstream
  try{
   & npm.cmd ci --ignore-scripts --no-audit --no-fund *> (Join-Path $logs 'npm-ci.log')
   if($LASTEXITCODE){throw 'Locked frontend dependency installation failed'}
+  & npm.cmd run check:versions *> (Join-Path $logs 'versions.log')
+  if($LASTEXITCODE){throw 'Shared frontend pins require review'}
   & npm.cmd audit --json *> (Join-Path $logs 'npm-audit.json')
   if($LASTEXITCODE){throw 'Frontend advisories require review'}
-  $output=Join-Path $logs 'assets'
-  & node.exe scripts/build-styles.mjs (Join-Path $stage 'node_modules') (Join-Path $output 'ui.css') *> (Join-Path $logs 'styles.log')
+ }finally{Pop-Location}
+ New-Item -ItemType Directory -Path $adapter,$output | Out-Null
+ Copy-Item -LiteralPath (Join-Path $root 'LICENSE') -Destination $adapter
+ foreach($dir in @('styles','src','examples')){Copy-Item -LiteralPath (Join-Path $root $dir) -Destination (Join-Path $adapter $dir) -Recurse}
+ Push-Location $adapter
+ try{
+  & node.exe ../tools/styles.mjs (Join-Path $output 'ui.css') *> (Join-Path $logs 'styles.log')
   if($LASTEXITCODE){throw 'Component stylesheet build failed'}
-  & node.exe node_modules/@tailwindcss/cli/dist/index.mjs -i styles/frontend.css -o (Join-Path $output 'frontend.css') --minify *> (Join-Path $logs 'tailwind.log')
-  if($LASTEXITCODE){throw 'Shared frontend stylesheet build failed'}
-  & node.exe scripts/build-runtime.mjs $output *> (Join-Path $logs 'runtime.log')
-  if($LASTEXITCODE){Get-Content (Join-Path $logs 'runtime.log') -Tail 15;throw 'Shared runtime build failed'}
+  & node.exe ../tools/css.mjs --input styles/frontend.css --output (Join-Path $output 'frontend.css') *> (Join-Path $logs 'tailwind.log')
+  if($LASTEXITCODE){throw 'Frontend stylesheet build failed'}
+  & node.exe ../tools/css.mjs --input styles/rust-ui.css --output (Join-Path $output 'rust-ui.css') --esbuild *> (Join-Path $logs 'rust-css.log')
+  if($LASTEXITCODE){throw 'Rust stylesheet build failed'}
+  $pin=Join-Path $root 'runtime\shared-assets.pin.json'
+  & node.exe (Join-Path $PSScriptRoot 'build-runtime.mjs') $upstream $pin $output *> (Join-Path $logs 'runtime.log')
+  if($LASTEXITCODE){Get-Content -LiteralPath (Join-Path $logs 'runtime.log') -Tail 15;throw 'Shared runtime validation failed'}
   $hashes=@{}
   foreach($file in Get-ChildItem -LiteralPath $output -File){
+   Copy-Item -LiteralPath $file.FullName -Destination (Join-Path $logs ('assets\'+$file.Name)) -Force
    Copy-Item -LiteralPath $file.FullName -Destination (Join-Path $root ('assets\'+$file.Name)) -Force
    $hashes[$file.Name]=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
   }
@@ -50,7 +62,7 @@ try{
    if($entry.PSIsContainer){$directories.Push($entry)}
   }
  }
- Remove-Item -LiteralPath $stage -Recurse
+ Remove-Item -LiteralPath $stage -Recurse -Force
  if(Test-Path -LiteralPath $stage){throw 'Asset stage remains after cleanup'}
 }catch{
  Write-Warning ('Frontend stage requires diagnosis/cleanup: '+$stage)

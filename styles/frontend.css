@@ -1,6 +1,6 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @source "../src";
 @source "../examples";
-/* Preserve the utilities previously detected in the shared JavaScript sources. */
-@source inline("container filter fixed resize");
+/* Keep the published utilities independent of automatic scans of build scripts. */
+@source inline("absolute border container filter fixed hidden inline relative resize ring shadow static table visible");
 [x-cloak] { display:none !important; }
