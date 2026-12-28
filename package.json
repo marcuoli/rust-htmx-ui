@@ -2,6 +2,9 @@
   "name": "rust-htmx-ui-assets",
   "private": true,
   "type": "module",
+  "scripts": {
+    "js": "node scripts/compile-js.mjs"
+  },
   "dependencies": {
     "@alpinejs/csp": "3.17.6",
     "htmx.org": "2.0.11",
