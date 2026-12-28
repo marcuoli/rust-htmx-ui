@@ -9,21 +9,28 @@ $fixture=Join-Path $ProjectStorage ('tmp\'+$TaskName+'\ps'+$PSVersionTable.PSVer
 $run=Join-Path $ProjectStorage ('artifacts\runs\'+$TaskName)
 New-Item -ItemType Directory -Path $fixture | Out-Null
 New-Item -ItemType Directory -Force -Path $run | Out-Null
-foreach($directory in @('scripts','styles','runtime','src','examples','licenses','assets')){
+foreach($directory in @('scripts','styles','runtime','src','examples','assets')){
  New-Item -ItemType Directory -Path (Join-Path $fixture $directory) | Out-Null
  'fixture input' | Set-Content -LiteralPath (Join-Path $fixture ($directory+'\input.txt'))
 }
-foreach($file in @('Build-Assets.ps1','Check-FrontendDependencies.ps1')){
+foreach($file in @('Build-Assets.ps1','Get-SharedToolchain.ps1')){
  Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination (Join-Path $fixture 'scripts')
 }
-'{"dependencies":{"htmx.org":"1.0.0","htmx-ext-ws":"1.0.0","@alpinejs/csp":"1.0.0","echarts":"1.0.0"},"devDependencies":{"tailwindcss":"1.0.0","@tailwindcss/cli":"1.0.0","esbuild":"1.0.0"}}' | Set-Content -LiteralPath (Join-Path $fixture 'package.json')
-'{"lockfileVersion":3,"packages":{}}' | Set-Content -LiteralPath (Join-Path $fixture 'package-lock.json')
+@{commit=('a'*40);packageLockSHA256='44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a'} |
+ ConvertTo-Json | Set-Content -LiteralPath (Join-Path $fixture 'runtime\shared-assets.pin.json')
 'fixture license' | Set-Content -LiteralPath (Join-Path $fixture 'LICENSE')
 $runId=[Guid]::NewGuid().ToString('N').Substring(0,8)
 $mockState=@{Mode='';LockedFile=$null;Commands=@()}
-function Invoke-RestMethod {
- if($mockState.Mode -eq 'version-failure'){return [pscustomobject]@{version='0.0.0'}}
- [pscustomobject]@{version='1.0.0'}
+function git.exe {
+ $mockState.Commands+=('git '+($args -join ' '))
+ $global:LASTEXITCODE=0
+ if($args[0] -eq 'init'){New-Item -ItemType Directory -Path $args[2] | Out-Null}
+ if($args -contains 'fetch' -and $mockState.Mode -eq 'checkout-failure'){$global:LASTEXITCODE=19}
+ if($args -contains 'rev-parse'){
+  $contents=if($mockState.Mode -eq 'lock-failure'){'changed'}else{'{}'}
+  [IO.File]::WriteAllText((Join-Path $args[1] 'package-lock.json'),$contents)
+  'a'*40
+ }
 }
 function npm.cmd {
  $mockState.Commands+=('npm '+($args -join ' '))
@@ -36,17 +43,18 @@ function npm.cmd {
    New-Item -ItemType Junction -Path 'node_modules\outside' -Target (Join-Path $fixture 'protected') | Out-Null
   }
  }
+ if($args[0] -eq 'run' -and $mockState.Mode -eq 'version-failure'){$global:LASTEXITCODE=21}
  'fixture npm output'
 }
 function node.exe {
  $mockState.Commands+=('node '+($args -join ' '))
  $global:LASTEXITCODE=0
  if($mockState.Mode -eq 'build-failure'){$global:LASTEXITCODE=23;return}
- switch($args[0]){
-  'scripts/build-styles.mjs' {'component css' | Set-Content -LiteralPath $args[2]}
-  'node_modules/@tailwindcss/cli/dist/index.mjs' {'frontend css' | Set-Content -LiteralPath $args[4]}
-  'scripts/build-runtime.mjs' {
-   'runtime js' | Set-Content -LiteralPath (Join-Path $args[1] 'ui-core.js')
+ switch(Split-Path -Leaf $args[0]){
+  'styles.mjs' {'component css' | Set-Content -LiteralPath $args[1]}
+  'css.mjs' {'stylesheet' | Set-Content -LiteralPath $args[4]}
+  'build-runtime.mjs' {
+   'runtime js' | Set-Content -LiteralPath (Join-Path $args[3] 'ui-core.js')
    if($mockState.Mode -eq 'cleanup-failure'){
     $mockState.LockedFile=[IO.File]::Open((Join-Path (Get-Location).Path 'locked.bin'),[IO.FileMode]::Create,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
    }
@@ -55,7 +63,7 @@ function node.exe {
  }
 }
 # Bind mocks to this harness state even when another .ps1 owns the script scope.
-foreach($command in @('Invoke-RestMethod','npm.cmd','node.exe')){
+foreach($command in @('git.exe','npm.cmd','node.exe')){
  $mock=(Get-Item -LiteralPath ('Function:\'+$command)).ScriptBlock.GetNewClosure()
  Set-Item -LiteralPath ('Function:\'+$command) -Value $mock
 }
@@ -63,12 +71,14 @@ New-Item -ItemType Directory -Path (Join-Path $fixture 'protected') | Out-Null
 'protected external input' | Set-Content -LiteralPath (Join-Path $fixture 'protected\input.txt')
 $protectedHash=(Get-FileHash -LiteralPath (Join-Path $fixture 'protected\input.txt')).Hash
 $cases=@(
- @{Name='success';Error='';Commands=5},
- @{Name='version-failure';Error='Frontend pins differ*';Commands=0},
- @{Name='install-failure';Error='Locked frontend dependency installation failed';Commands=1},
- @{Name='build-failure';Error='Component stylesheet build failed';Commands=3},
- @{Name='cleanup-failure';Error='*';Commands=5},
- @{Name='redirect';Error='*redirect*';Commands=5}
+ @{Name='success';Error='';Commands=11},
+ @{Name='checkout-failure';Error='Could not fetch*';Commands=2},
+ @{Name='lock-failure';Error='Shared frontend lockfile differs from the pin';Commands=4},
+ @{Name='version-failure';Error='Shared frontend pins require review';Commands=6},
+ @{Name='install-failure';Error='Locked frontend dependency installation failed';Commands=5},
+ @{Name='build-failure';Error='Component stylesheet build failed';Commands=8},
+ @{Name='cleanup-failure';Error='*';Commands=11},
+ @{Name='redirect';Error='*redirect*';Commands=11}
 )
 $results=@()
 foreach($test in @($cases | Where-Object {$_.Name -like $Case})){
@@ -109,14 +119,14 @@ foreach($test in @($cases | Where-Object {$_.Name -like $Case})){
   }
   if((Get-FileHash -LiteralPath (Join-Path $unrelated 'keep.txt')).Hash -ne $unrelatedHash){throw 'Unrelated stage changed'}
   if((Get-FileHash -LiteralPath (Join-Path $fixture 'protected\input.txt')).Hash -ne $protectedHash){throw 'Redirect target changed'}
-  if($test.Name -notin @('version-failure','install-failure','build-failure')){
+  if($test.Name -notin @('checkout-failure','lock-failure','version-failure','install-failure','build-failure')){
    $hashes=Get-Content -LiteralPath (Join-Path $logs 'asset-hashes.json') -Raw | ConvertFrom-Json
-   foreach($name in @('ui.css','frontend.css','ui-core.js')){
+   foreach($name in @('ui.css','frontend.css','rust-ui.css','ui-core.js')){
     $expected=(Get-FileHash -LiteralPath (Join-Path $logs ('assets\'+$name))).Hash.ToLowerInvariant()
     if($hashes.Files.$name -ne $expected -or (Get-FileHash -LiteralPath (Join-Path $fixture ('assets\'+$name))).Hash.ToLowerInvariant() -ne $expected){throw 'Retained/copied asset hash mismatch'}
    }
   }
-  if($test.Name -ne 'version-failure' -and -not (Test-Path -LiteralPath (Join-Path $logs 'npm-ci.log'))){throw 'Build log was removed'}
+  if($test.Name -notin @('checkout-failure','lock-failure') -and -not (Test-Path -LiteralPath (Join-Path $logs 'npm-ci.log'))){throw 'Build log was removed'}
   $results+=[pscustomobject]@{Case=$test.Name;Passed=$true;Stage=@($stages.FullName);Scratch=$scratch;Logs=$logs;Commands=$mockState.Commands}
  }catch{
   $results+=[pscustomobject]@{Case=$test.Name;Passed=$false;Error=$_.Exception.Message;Scratch=$scratch;Logs=$logs}
@@ -124,7 +134,7 @@ foreach($test in @($cases | Where-Object {$_.Name -like $Case})){
   if($mockState.LockedFile){$mockState.LockedFile.Dispose();$mockState.LockedFile=$null}
  }
 }
-$receipt=[ordered]@{CheckedUTC=[DateTime]::UtcNow.ToString('o');PowerShell=$PSVersionTable.PSVersion.ToString();Fixture=$fixture;BuilderSHA256=(Get-FileHash -LiteralPath (Join-Path $fixture 'scripts\Build-Assets.ps1')).Hash;Results=$results;Scope='Deterministic lifecycle checks with simulated registry/npm/node; no packages installed or frontend code executed. Fixtures retained for reviewed task closeout.'}
+$receipt=[ordered]@{CheckedUTC=[DateTime]::UtcNow.ToString('o');PowerShell=$PSVersionTable.PSVersion.ToString();Fixture=$fixture;BuilderSHA256=(Get-FileHash -LiteralPath (Join-Path $fixture 'scripts\Build-Assets.ps1')).Hash;Results=$results;Scope='Lifecycle checks with simulated Git/npm/Node; no network, dependency installation or stylesheet compilation.'}
 $receipt | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $run ('lifecycle-ps'+$PSVersionTable.PSVersion.Major+'-'+[DateTime]::UtcNow.ToString('HHmmssfff')+'.json'))
 $results | Select-Object Case,Passed,Error
 if(-not $results.Count -or @($results | Where-Object {-not $_.Passed}).Count){throw 'Asset stage lifecycle regression failed'}

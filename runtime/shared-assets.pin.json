@@ -1,5 +1,7 @@
 {
-  "commit": "0ae9c1114ff8304ee6cb9fb7bdc85a4972b19335",
+  "commit": "2258e847c6ff8657bedaf9c19fc1ee71cf57eaaf",
   "manifestSHA256": "31756b8fbc4306f189cdf6dc2dd6a6153cb0143021d6feafc26d2d66279f435c",
+  "vendorSHA256": "c7cff53b557e053d071fa9d1c4fcf5d2ad6cb19bed178a3a14e80becb1a3175a",
+  "packageLockSHA256": "da41604825a0fd163aed6ddbf019d5cf919d773f7afd70303f96306894f5d9a9",
   "licenseSHA256": "88a9cdd3c0b8f70cd6d86b6ac21357c8a9820f4ada5f48c8a4c3a4afd2f9cb65"
 }

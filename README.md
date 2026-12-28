@@ -2,19 +2,19 @@
 
 Composable Maud UI components and library-owned frontend resources for Rust apps.
 
-The library owns the complete frontend dependency boundary: official Tailwind,
-HTMX, Alpine CSP, optional ECharts, exact npm pins/lockfile, audits, reproducible
-builds, embedded assets, licenses and framework initialization. Consumers need
-Cargo only; no Node/npm, frontend dependency manifest or frontend build step.
+This adapter serves embedded assets from the pinned
+[htmx-ui-assets](https://github.com/marcuoli/htmx-ui-assets) toolchain. The shared
+repository owns frontend dependencies, framework initialization, licenses and
+build tools. Rust applications need only Cargo to use the adapter.
 
 ## Release and Cargo source access
 
-Version 0.6.0 embeds the shared appearance, feedback and chart scripts while
-preserving the compiled-only distribution and optional WebSocket resources.
+Version 0.7.0 gets the private core bundles, frontend libraries and compiled
+presentation scripts from one immutable shared toolchain revision.
 Use the immutable Git source coordinate.
 
 ~~~toml
-rust-htmx-ui = { git = "https://github.com/marcuoli/rust-htmx-ui", tag = "v0.6.0" }
+rust-htmx-ui = { git = "https://github.com/marcuoli/rust-htmx-ui", tag = "v0.7.0" }
 ~~~
 
 The configured Gitea Git mirror carries the same tag. crates.io publication is
@@ -26,7 +26,7 @@ GitHub/Gitea release assets are rust-htmx-ui-assets.zip plus SHA256SUMS. The ZIP
 contains only the 21 approved compiled browser assets, licenses/notices and
 metadata. Source .crate archives, originals, templates, source maps, tool caches
 and repository trees are excluded. Older immutable releases remain unchanged.
-See [issue #27](https://github.com/marcuoli/rust-htmx-ui/issues/27) for release
+See [issue #29](https://github.com/marcuoli/rust-htmx-ui/issues/29) for release
 identity, download hashes and qualification.
 
 Library identity follows Cargo.toml semantic versions and matching immutable
@@ -146,18 +146,12 @@ separate HTMX 4 selection is not a Rust API.
 
 ## Compiled asset packages
 
-Rust-owned framework startup and styles live in runtime/ and styles/. The builder
-minifies Rust-owned browser outputs, uses JavaScript IIFEs, and emits no source
-maps. The [shared runtime](https://github.com/marcuoli/htmx-ui-assets) owns the
-four scripts for appearance, feedback, chart rendering and chart formatting.
-Regeneration fetches their compiled bytes and license at the commit in
-runtime/shared-assets.pin.json. The builder verifies the manifest, script
-sizes and SHA-256 values, and the license before copying assets. Cargo embeds the
-checked-in snapshots and needs no shared repository download at build time.
-assets/ contains the explicit compiled payload, required licenses/notices and
-JSON provenance. Existing browser filenames remain stable. The complete served
-inventory, exact direct package pins and official input hashes are recorded in
-frontend.provenance.json. package-lock.json records the full transitive graph.
+The Rust style inputs live in styles/. Regeneration uses the toolchain at the
+commit in runtime/shared-assets.pin.json, verifies both upstream manifests and
+each Rust-selected file, then assembles the approved compiled assets in assets/.
+Cargo embeds those snapshots at the existing asset URLs. The served
+frontend.provenance.json records the complete inventory, shared commit and lock
+hash, chosen direct dependency versions and adapter style inputs.
 
 Run scripts/Pack-Assets.ps1 with an OutputDirectory under the owning V:
 artifacts/build/<build-id> or artifacts/releases/<full-version>. It writes
@@ -169,7 +163,10 @@ access is separate from this compiled-only distribution.
 
 Maintainers: run scripts/Test-AssetPackage.ps1 with a new scoped FixtureRoot.
 Export browser inputs with cargo run --locked --example websocket -- <V-tmp-path>,
-then start scripts/websocket-fixture.mjs with that path and scoped node_modules.
+then start scripts/websocket-fixture.mjs with that path and the pinned shared
+toolchain's node_modules. Use scripts/Get-SharedToolchain.ps1 to stage the same
+commit under the owning V: tmp directory, then run `npm ci --ignore-scripts`
+from that checkout.
 Run scripts/check-websocket-browser.js through Playwright CLI in a fresh native
 Edge session for each minimal/chart page. Keep logs, profiles and fixtures on V:.
 The loopback-only development fixture begins offline and uses token-protected
@@ -194,26 +191,24 @@ patterns, public API mapping, behavior checks and exact release evidence.
 
 ## Maintenance
 
-Only this repository updates/builds frontend dependencies. Run
-scripts/Build-Assets.ps1 with a scoped ProjectStorage/TaskName. It checks every
-direct pin against official stable registry tags, installs with npm ci,
-audits the locked graph, builds styles and the private framework bundles, and
-verifies shared scripts and official chart assets/licenses. All
-temporary/generated state is staged on V: before snapshots
-are deliberately promoted. Third-party source and caches remain unmodified.
+Update frontend dependencies in htmx-ui-assets. Put the shared toolchain's
+supported Node and npm on PATH, then run scripts/Build-Assets.ps1
+with a scoped ProjectStorage/TaskName. It checks out the pinned shared commit,
+installs its locked graph, runs the shared version and advisory gates, and calls
+the shared style tools. It verifies and copies shared runtime and framework
+outputs and their notices. Builds are staged on V: before snapshot promotion.
 After successful asset copying and hash recording, only the invocation's temporary
 stage is removed. Logs and output assets remain in the scoped run folder. Failed
 builds retain their stage for diagnosis and report its path; cleanup errors also
 fail the command. Redirected stages are retained for explicit review.
 Run scripts/Test-AssetStageLifecycle.ps1 with scoped ProjectStorage/TaskName to
-check this lifecycle with simulated registry/npm/node operations.
+check this lifecycle with simulated Git/npm/Node operations.
 Run `node --test tests/shared-runtime.test.mjs` to exercise the shared manifest,
 license and script verification.
 
-The CSP package omits its license in npm; licenses/ retains the exact official
-Alpine release license with version/hash provenance. Asset metadata/notices are
-served as frontend-versions.json, frontend.provenance.json and frontend-LICENSES.txt.
-See NOTICE.md for the preserved chart/presentation provenance.
+The shared repository preserves the official Alpine CSP license. The adapter
+serves frontend-versions.json, frontend.provenance.json and frontend-LICENSES.txt.
+See NOTICE.md for upstream and distribution details.
 
 Rust/Clippy1.99.1, edition2024, Windows x86_64 MSVC, default features:
 
