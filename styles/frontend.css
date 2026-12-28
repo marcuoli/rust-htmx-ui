@@ -1,4 +1,6 @@
 @import "tailwindcss";
 @source "../src";
 @source "../examples";
+/* Preserve the utilities previously detected in the shared JavaScript sources. */
+@source inline("container filter fixed resize");
 [x-cloak] { display:none !important; }

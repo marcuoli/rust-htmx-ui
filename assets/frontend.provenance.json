@@ -36,23 +36,25 @@
       "integrity": "sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA=="
     },
     "ws": {
-      "version": "8.23.1",
-      "source": "https://registry.npmjs.org/ws/-/ws-8.23.1.tgz",
-      "integrity": "sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA=="
+      "version": "8.23.4",
+      "source": "https://registry.npmjs.org/ws/-/ws-8.23.4.tgz",
+      "integrity": "sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw=="
     }
   },
   "compilation": {
     "esbuild": "0.28.2",
     "sourcemap": false
   },
+  "sharedRuntime": {
+    "repository": "https://github.com/marcuoli/htmx-ui-assets",
+    "commit": "0ae9c1114ff8304ee6cb9fb7bdc85a4972b19335",
+    "manifestSHA256": "31756b8fbc4306f189cdf6dc2dd6a6153cb0143021d6feafc26d2d66279f435c",
+    "licenseSHA256": "88a9cdd3c0b8f70cd6d86b6ac21357c8a9820f4ada5f48c8a4c3a4afd2f9cb65"
+  },
   "inputEncoding": "First-party UTF-8/LF; upstream inputs hashed verbatim",
   "inputs": {
     "runtime/frameworks.js": "20fb48a728ddd6b20b06c254483a7b5a49940f484233f59c0192f0fa2f83e91f",
     "runtime/frameworks-ws.js": "6cc68b5145ab5a399af6513b63bdef4f7b53cebc31481f09cf85131a6db0ac1e",
-    "runtime/ui-runtime.js": "67b66b6a6249d5a230855e2cb45894476b67359797e78b82e4295e43276b7416",
-    "runtime/ui-feedback.js": "0126fc501eb19a01e98f5a8bfe4d269c76c74de9ea5be37233074723928045db",
-    "runtime/echarts-format.js": "6a4f462c756794218d675a154fee1cca1b8c8ec6345c37e1811dc12a819a3430",
-    "runtime/ui-htmx-charts.js": "ee8e2fd3ecb76d6ffd1329b69acf91d2d66d80efd5f152ba78b079f286426b92",
     "styles/rust-ui.css": "559eb6f2df3560419f02203c26dd1ac7bfb21c55d94d0c075849c9b504247f5f",
     "node_modules/htmx-ext-ws/dist/ws.esm.js": "615744fef02997d19d0fe216cd2a3a436e3532633e8f4d1a051c2a60848341b3"
   },
@@ -61,13 +63,13 @@
     "frontend.css": "00fbbf6f017575a7066df3aed215eac6c03aa9cb1c14f5fdb14e7d9d7791f148",
     "ui-core.js": "c1eae6b9f094166f6321fd87e3924de94a6079986f75dc73b1bbcd792caa2cfb",
     "ui-core-ws.js": "abad6a32e4226f1c2eea160b19a9c2c000e282555acf767612c91913f3198700",
-    "ui-runtime.js": "7595dfbab46b625205d02984742dbb970f9d2346e4b35c777c67f7bb9a68de84",
-    "ui-feedback.js": "a2daedb95a83e45b4fa3b5cde205dd0d2e6887263752b8fa8a431e0085b5de2a",
-    "echarts-format.js": "00acb734cb49374f5e3bd6dfe3546d083d8c456accbd6b4fde4b3be332b8c7eb",
-    "ui-htmx-charts.js": "316a4ff7eda498507760b1a29f66d605d52f95bdbb327ea25ae3e76502891ba9",
     "rust-ui.css": "49d616a26f8e223a6c23c6509745da938acb1193df463d8bcf5b4fd3ef7ed70a",
     "frontend-versions.json": "76c1d82030d016b6b50e0fb8d8916c8eb4ced2b3ba60b9e2b0c6a6189a029541",
-    "frontend-LICENSES.txt": "b7655d2afd6e702c64466b6057e8ffba83419ee3631085fd3be5276a9f474eef",
+    "ui-runtime.js": "ea547adb95b87cf7f0ced8cdd10e2330593bc49bc06f256e97e55902c99ed8f9",
+    "ui-feedback.js": "1bf3b25e4581bde98e728c57f8480884413c37da65cf62b58e444a41cdf7d8ae",
+    "echarts-format.js": "f71364ed275b621bfba27015154e47d62e1a68905275d1dfcd04e66cbc919f12",
+    "ui-htmx-charts.js": "31e0ece9f7bffd631bd6d12fae895a78844a34cf332f9e083806e6a6f4738fb5",
+    "frontend-LICENSES.txt": "b4712cc17ecc4778cda2bbaf39e5072e8f801a18ad897aebe6313db41e0e5bcc",
     "LICENSE.txt": "88a9cdd3c0b8f70cd6d86b6ac21357c8a9820f4ada5f48c8a4c3a4afd2f9cb65",
     "echarts.min.js": "b66b25aeb4df84e33199dc21694014d336d222cbd9deb0e5a7c14bd6aa0d0fd0",
     "echarts.LICENSE.txt": "634293835b43a6dd2094fa39182a3d9a6b9ca43b7fdb9ac354e8037af2a3093a",
