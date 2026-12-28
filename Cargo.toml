@@ -1,6 +1,6 @@
 [package]
 name = "rust-htmx-ui"
-version = "0.5.0"
+version = "0.6.0"
 edition = "2024"
 rust-version = "1.99"
 description = "Composable Rust UI components and embedded assets for HTMX and Alpine applications"
@@ -11,7 +11,7 @@ include = ["src/**", "assets/**", "examples/**", "tests/**", "Cargo.toml", "Carg
 
 [dependencies]
 maud = "0.27.0"
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 
 [lints.rust]
 unsafe_code = "forbid"

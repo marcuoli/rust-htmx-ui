@@ -9,12 +9,12 @@ Cargo only; no Node/npm, frontend dependency manifest or frontend build step.
 
 ## Release and Cargo source access
 
-The 0.5.0 release adds compiled-only browser assets and optional WebSocket
-resources while retaining existing defaults and entry points. Use the immutable
-Git source coordinate:
+Version 0.6.0 embeds the shared appearance, feedback and chart scripts while
+preserving the compiled-only distribution and optional WebSocket resources.
+Use the immutable Git source coordinate.
 
 ~~~toml
-rust-htmx-ui = { git = "https://github.com/marcuoli/rust-htmx-ui", tag = "v0.5.0" }
+rust-htmx-ui = { git = "https://github.com/marcuoli/rust-htmx-ui", tag = "v0.6.0" }
 ~~~
 
 The configured Gitea Git mirror carries the same tag. crates.io publication is
@@ -26,7 +26,8 @@ GitHub/Gitea release assets are rust-htmx-ui-assets.zip plus SHA256SUMS. The ZIP
 contains only the 21 approved compiled browser assets, licenses/notices and
 metadata. Source .crate archives, originals, templates, source maps, tool caches
 and repository trees are excluded. Older immutable releases remain unchanged.
-See issue #22 for final tag/commit, download hashes and qualification receipts.
+See [issue #27](https://github.com/marcuoli/rust-htmx-ui/issues/27) for release
+identity, download hashes and qualification.
 
 Library identity follows Cargo.toml semantic versions and matching immutable
 v<version> tags. This library has no application VERSION/build-counter
@@ -145,8 +146,14 @@ separate HTMX 4 selection is not a Rust API.
 
 ## Compiled asset packages
 
-Authored JavaScript/CSS live in runtime/ and styles/. The builder minifies every
-authored browser output, uses JavaScript IIFEs, and emits no source maps.
+Rust-owned framework startup and styles live in runtime/ and styles/. The builder
+minifies Rust-owned browser outputs, uses JavaScript IIFEs, and emits no source
+maps. The [shared runtime](https://github.com/marcuoli/htmx-ui-assets) owns the
+four scripts for appearance, feedback, chart rendering and chart formatting.
+Regeneration fetches their compiled bytes and license at the commit in
+runtime/shared-assets.pin.json. The builder verifies the manifest, script
+sizes and SHA-256 values, and the license before copying assets. Cargo embeds the
+checked-in snapshots and needs no shared repository download at build time.
 assets/ contains the explicit compiled payload, required licenses/notices and
 JSON provenance. Existing browser filenames remain stable. The complete served
 inventory, exact direct package pins and official input hashes are recorded in
@@ -190,8 +197,9 @@ patterns, public API mapping, behavior checks and exact release evidence.
 Only this repository updates/builds frontend dependencies. Run
 scripts/Build-Assets.ps1 with a scoped ProjectStorage/TaskName. It checks every
 direct pin against official stable registry tags, installs with npm ci,
-audits the locked graph, builds styles/runtime and verifies/copies official chart
-assets/licenses. All temporary/generated state is staged on V: before snapshots
+audits the locked graph, builds styles and the private framework bundles, and
+verifies shared scripts and official chart assets/licenses. All
+temporary/generated state is staged on V: before snapshots
 are deliberately promoted. Third-party source and caches remain unmodified.
 After successful asset copying and hash recording, only the invocation's temporary
 stage is removed. Logs and output assets remain in the scoped run folder. Failed
@@ -199,6 +207,8 @@ builds retain their stage for diagnosis and report its path; cleanup errors also
 fail the command. Redirected stages are retained for explicit review.
 Run scripts/Test-AssetStageLifecycle.ps1 with scoped ProjectStorage/TaskName to
 check this lifecycle with simulated registry/npm/node operations.
+Run `node --test tests/shared-runtime.test.mjs` to exercise the shared manifest,
+license and script verification.
 
 The CSP package omits its license in npm; licenses/ retains the exact official
 Alpine release license with version/hash provenance. Asset metadata/notices are

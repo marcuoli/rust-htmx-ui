@@ -180,6 +180,25 @@ maintenance release requests no new Rust feature/default port and does not
 implement the existing Rust issue #16 compact/exact metric gap. Rust runtime,
 frontend dependency pins and qualification remain unchanged.
 
+## Shared compiled runtime
+
+[htmx-ui-assets](https://github.com/marcuoli/htmx-ui-assets) owns the compiled
+scripts for appearance controls, feedback, ECharts formatting, and chart
+lifecycle. Rust and Go pin the shared commit and serve byte-identical copies at
+their existing asset URLs. Rust records the pin, manifest and license hashes in
+frontend.provenance.json and embeds the verified copies so Cargo builds remain
+offline. The chart pair remains opt-in. Rust's private HTMX2/Alpine bundles,
+WebSocket extension, and navigation API are still built and owned here.
+
+Rust 0.6.0 pins
+[`htmx-ui-assets v1.0.0`](https://github.com/marcuoli/htmx-ui-assets/releases/tag/v1.0.0)
+at commit `0ae9c1114ff8304ee6cb9fb7bdc85a4972b19335`.
+
+[Rust #27](https://github.com/marcuoli/rust-htmx-ui/issues/27),
+[Go #51](https://github.com/marcuoli/go-htmx-ui/issues/51) and
+[shared assets #1](https://github.com/marcuoli/htmx-ui-assets/issues/1) track
+qualification and release status.
+
 ## Compiled assets and opt-in WebSocket port
 
 [Rust #22](https://github.com/marcuoli/rust-htmx-ui/issues/22) ports

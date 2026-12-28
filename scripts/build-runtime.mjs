@@ -2,6 +2,7 @@ import {build} from 'esbuild';
 import {readFileSync, writeFileSync, existsSync, copyFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {createHash} from 'node:crypto';
+import {loadSharedRuntime} from './shared-runtime.mjs';
 
 const output = resolve(process.argv[2]);
 const readJSON = file => JSON.parse(readFileSync(file, 'utf8'));
@@ -19,14 +20,11 @@ const versions = {
 for (const [name, version] of Object.entries({...manifest.dependencies, ...manifest.devDependencies})) {
   if (packageInfo(name).version !== version) throw new Error('Installed dependency differs from its exact pin: ' + name);
 }
+const shared = await loadSharedRuntime(readJSON('runtime/shared-assets.pin.json'));
 writeFileSync('runtime/versions.json', JSON.stringify(versions));
 const compiled = {
   'ui-core.js': 'runtime/frameworks.js',
   'ui-core-ws.js': 'runtime/frameworks-ws.js',
-  'ui-runtime.js': 'runtime/ui-runtime.js',
-  'ui-feedback.js': 'runtime/ui-feedback.js',
-  'echarts-format.js': 'runtime/echarts-format.js',
-  'ui-htmx-charts.js': 'runtime/ui-htmx-charts.js',
   'rust-ui.css': 'styles/rust-ui.css',
 };
 for (const [filename, entry] of Object.entries(compiled)) {
@@ -36,8 +34,10 @@ for (const [filename, entry] of Object.entries(compiled)) {
     outfile: join(output, filename),
   });
 }
+for (const [filename, bytes] of shared.scripts) writeFileSync(join(output, filename), bytes);
 writeFileSync(join(output, 'frontend-versions.json'), JSON.stringify(versions, null, 2) + '\n');
-let notices = '';
+let notices = 'htmx-ui-assets (' + shared.provenance.commit + ')\n' + shared.license.toString('utf8') + '\n';
+notices += '\nesbuild (htmx-ui-assets compiler)\n' + shared.compilerLicense.toString('utf8') + '\n';
 for (const name of ['tailwindcss', 'htmx.org', 'htmx-ext-ws', '@alpinejs/csp', '@vue/reactivity', '@vue/shared']) {
   const root = join('node_modules', name);
   let license = ['LICENSE', 'LICENSE.txt', 'LICENSE.md'].map(file => join(root, file)).find(existsSync);
@@ -88,11 +88,13 @@ for (const source of [...Object.values(compiled), 'node_modules/htmx-ext-ws/dist
 const assets = {};
 for (const filename of [
   'ui.css', 'frontend.css', ...Object.keys(compiled), 'frontend-versions.json',
+  ...shared.scripts.map(([filename]) => filename),
   'frontend-LICENSES.txt', 'LICENSE.txt', ...Object.keys(chartFiles), 'echarts.provenance.json',
 ]) {
   assets[filename] = hash(join(output, filename));
 }
 writeFileSync(join(output, 'frontend.provenance.json'), JSON.stringify({
   dependencies, compilation: {esbuild: packageInfo('esbuild').version, sourcemap: false},
+  sharedRuntime: shared.provenance,
   inputEncoding: 'First-party UTF-8/LF; upstream inputs hashed verbatim', inputs, assets,
 }, null, 2) + '\n');
