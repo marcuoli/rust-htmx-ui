@@ -11,7 +11,7 @@ include = ["src/**", "assets/**", "examples/**", "tests/**", "Cargo.toml", "Carg
 
 [dependencies]
 maud = "0.27.0"
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 
 [lints.rust]
 unsafe_code = "forbid"
