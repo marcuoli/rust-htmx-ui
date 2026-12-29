@@ -1,4 +1,4 @@
-#Requires -Version 7.4
+#Requires -Version 7.7
 param(
     [Parameter(Mandatory)][string]$OutputDirectory,
     [string]$AssetDirectory = (Join-Path (Split-Path $PSScriptRoot -Parent) 'assets'),

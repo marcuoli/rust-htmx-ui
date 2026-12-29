@@ -146,6 +146,8 @@ separate HTMX 4 selection is not a Rust API.
 
 ## Compiled asset packages
 
+Run the maintainer PowerShell scripts from PowerShell Core 7.7 or later.
+
 The Rust style inputs live in styles/. Regeneration uses the toolchain at the
 commit in runtime/shared-assets.pin.json, verifies both upstream manifests and
 each Rust-selected file, then assembles the approved compiled assets in assets/.
